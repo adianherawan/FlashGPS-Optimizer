@@ -18,6 +18,11 @@ Pengguna Grab Driver (atau aplikasi lain yang bergantung GPS) yang ingin:
 
 Detail lengkap: [INSTALL.md](INSTALL.md)
 
+## Download
+
+[flashgps_gps_optimize-v1.0.zip](https://github.com/adianherawan/FlashGPS-Optimizer/releases/download/v1.0/flashgps_gps_optimize-v1.0.zip)
+
+
 ## File Struktur
 
 | Path | Deskripsi |
