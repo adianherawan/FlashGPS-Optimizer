@@ -1,0 +1,6 @@
+id=flashgps_gps_optimize
+name=FlashGPS GPS Optimize
+version=v1.0
+versionCode=1
+author=adian
+description=GPS config for Qualcomm veux (SD695) - SUPL 2.0, XTRA, GLONASS LPP, faster cold start
