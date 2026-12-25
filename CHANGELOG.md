@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1 (2026-12-26)
+
+### Changes
+- Rename header from "ANALISA GPS OPTIMIZED" to "FlashGPS GPS Optimize" (cosmetic)
+- No functional changes
+
 ## v1.0 (2026-12-26)
 
 ### Initial Release
