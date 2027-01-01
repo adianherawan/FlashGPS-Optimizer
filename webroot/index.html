@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!-- flashgps_network_profiles -->
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Optimizer Panel</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Optimizer Panel</h1>
+        <p class="sub" id="meta">Memuat status kernel...</p>
+      </div>
+      <button class="btn btn-sm" id="btn-refresh" type="button">Segarkan</button>
+    </header>
+
+    <div class="banner" id="banner" role="alert"></div>
+
+    <div class="update-banner" id="update-banner" hidden>
+      <span class="update-banner-text" id="update-banner-text">Update tersedia</span>
+      <button class="btn btn-sm" id="btn-update-detail" type="button">Lihat</button>
+      <button class="btn btn-sm" id="btn-update-dismiss" type="button">Sembunyikan</button>
+    </div>
+
+    <section class="metrics status-metrics">
+      <div class="metric"><div class="k">TCP CC / Default Qdisc</div><div class="v" id="m-cc">-</div></div>
+      <div class="metric"><div class="k">Interface Aktif</div><div class="v" id="m-route">-</div></div>
+      <div class="metric"><div class="k">Socket TCP Established</div><div class="v" id="m-sockets">-</div></div>
+      <div class="metric"><div class="k">TCP Keepalive Time</div><div class="v" id="m-ka">-</div></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Network Profile</h2>
+      <div class="profile-current" id="profile-current">Profil aktif: memuat...</div>
+      <div class="profile-grid" id="profile-grid">
+        <button class="profile-option" type="button" data-profile="balanced">
+          <span class="profile-name">Balanced</span>
+          <span class="profile-desc">BBR + TCP LATENCY. Profil default berdasarkan benchmark saat ini.</span>
+          <span class="profile-state">Profil rekomendasi</span>
+        </button>
+        <button class="profile-option" type="button" data-profile="stock">
+          <span class="profile-name">Stock</span>
+          <span class="profile-desc">Pulihkan parameter jaringan dari backup kernel perangkat.</span>
+          <span class="profile-state">Kompatibilitas</span>
+        </button>
+        <button class="profile-option" type="button" data-profile="persistent">
+          <span class="profile-name">Persistent Connection</span>
+          <span class="profile-desc">Balanced + TCP Keepalive 180 detik untuk kebutuhan koneksi idle tertentu.</span>
+          <span class="profile-state">Situasional</span>
+        </button>
+        <button class="profile-option experimental" type="button" data-profile="experimental" disabled>
+          <span class="profile-name">Experimental</span>
+          <span class="profile-desc">Menunggu benchmark BBR3 dan validasi parameter alternatif.</span>
+          <span class="profile-state">Belum tersedia</span>
+        </button>
+      </div>
+      <p class="profile-hint" id="profile-hint">Pilih profil, kemudian tekan Terapkan Profil. Pergantian profil tidak dilakukan otomatis.</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-apply-profile" type="button" disabled>Terapkan Profil</button>
+        <button class="btn" id="btn-verify" type="button">Verifikasi</button>
+        <button class="btn" id="btn-restore-stock" type="button">Restore Stock</button>
+      </div>
+      <div class="verify-status" id="verify-status">Status verifikasi belum dibaca.</div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Network Monitor</h2>
+      <p class="section-note">Pengukuran pasif ke 1.1.1.1 dan statistik interface aktif. RX/TX adalah laju trafik selama sampel 2 detik, bukan hasil speed test.</p>
+      <div class="metrics monitor-metrics">
+        <div class="metric"><div class="k">Idle Latency</div><div class="v" id="mon-idle">-</div></div>
+        <div class="metric"><div class="k">Loaded Latency</div><div class="v" id="mon-loaded">Belum diuji</div></div>
+        <div class="metric"><div class="k">Jitter (mdev)</div><div class="v" id="mon-jitter">-</div></div>
+        <div class="metric"><div class="k">Packet Loss</div><div class="v" id="mon-loss">-</div></div>
+        <div class="metric"><div class="k">Interface RX</div><div class="v" id="mon-rx">-</div></div>
+        <div class="metric"><div class="k">Interface TX</div><div class="v" id="mon-tx">-</div></div>
+        <div class="metric"><div class="k">TCP Retrans / Out (boot)</div><div class="v" id="mon-retrans">-</div></div>
+      </div>
+      <p class="section-note" id="loaded-note">Loaded latency memerlukan pengujian dengan beban terkontrol.</p>
+      <button class="btn btn-primary btn-wide" id="btn-monitor" type="button">Ukur Kondisi Jaringan</button>
+      <div class="recommendation" id="monitor-recommendation">Belum ada rekomendasi. Jalankan pengukuran untuk membaca kondisi jaringan.</div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Advanced TCP Tuning</h2>
+      <p class="section-note">Toggle manual untuk penyesuaian individual. Perubahan manual dapat menghasilkan profil Kustom.</p>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">TCP BBR + FQ</div>
+          <div class="row-desc">Congestion control BBR dan default qdisc FQ. Socket yang sudah terbuka dapat tetap memakai algoritma sebelumnya.</div>
+        </div>
+        <label class="switch"><input id="tg-bbr" type="checkbox"><span class="slider"></span></label>
+      </div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">TCP LATENCY</div>
+          <div class="row-desc">Fast Open 3, slow_start_after_idle 0, MTU probing 1, dan FIN timeout 15.</div>
+        </div>
+        <label class="switch"><input id="tg-latency" type="checkbox"><span class="slider"></span></label>
+      </div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">TCP Keepalive</div>
+          <div class="row-desc">Probe koneksi TCP idle yang mengaktifkan SO_KEEPALIVE. Tidak mempercepat throughput transfer aktif.</div>
+          <div class="pills">
+            <button class="pill" type="button" data-ka-val="60">60 dtk</button>
+            <button class="pill" type="button" data-ka-val="180">180 dtk</button>
+            <button class="pill" type="button" data-ka-val="300">300 dtk</button>
+          </div>
+        </div>
+        <label class="switch"><input id="tg-keepalive" type="checkbox"><span class="slider"></span></label>
+      </div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">WMEM Floor</div>
+          <div class="row-desc">Hanya menaikkan default tcp_wmem bila backup kernel berada di bawah 64 KB. Nilai saat ini: <code id="m-wmem">-</code>.</div>
+        </div>
+        <label class="switch"><input id="tg-wmem" type="checkbox"><span class="slider"></span></label>
+      </div>
+
+      <div class="actions single-action">
+        <button class="btn" id="btn-ping" type="button">Uji Ping 4 Paket</button>
+      </div>
+      <pre class="terminal" id="output">Siap digunakan.</pre>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Fitur Tambahan Modul</h2>
+      <div id="features-list"><p class="empty-note">Memuat daftar fitur...</p></div>
+    </section>
+
+    <section class="card" id="card-update">
+      <h2 class="card-title">Module Update</h2>
+      <div class="diag-result" id="update-card-result"></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-update-check" type="button">Cek Update</button>
+      </div>
+    </section>
+
+    <section class="card" id="card-diagnostics">
+      <h2 class="card-title">Full Network Diagnostics</h2>
+      <div class="diag-tabs" id="diag-tabs">
+        <button class="diag-tab active" data-tab="quick" type="button">Quick</button>
+        <button class="diag-tab" data-tab="full" type="button">Full</button>
+        <button class="diag-tab" data-tab="individual" type="button">Individual</button>
+        <button class="diag-tab" data-tab="compare" type="button">Compare</button>
+        <button class="diag-tab" data-tab="health" type="button">Health</button>
+        <button class="diag-tab" data-tab="recommend" type="button">Recommend</button>
+        <button class="diag-tab" data-tab="apply" type="button">Apply</button>
+        <button class="diag-tab" data-tab="restore" type="button">Restore</button>
+        <button class="diag-tab" data-tab="history" type="button">History</button>
+      </div>
+
+      <div class="diag-progress" id="diag-progress" hidden>
+        <div class="diag-progress-label">
+          <span class="diag-prog-chip" id="diag-progress-state">-</span>
+          <span class="diag-prog-candidate" id="diag-progress-candidate">-</span>
+          <span class="diag-prog-step" id="diag-progress-step">-</span>
+        </div>
+        <div class="diag-progress-bar"><div class="diag-progress-fill" id="diag-progress-fill"></div></div>
+        <div class="diag-progress-detail" id="diag-progress-detail">-</div>
+      </div>
+
+      <div class="diag-panel active" data-panel="quick">
+        <p class="section-note">4 kandidat (stock, bbr_only, latency_only, balanced) &times; 2 repeats. Estimasi ~64 MiB. GPS tidak berubah.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-quick-start" type="button">Jalankan Quick</button>
+          <button class="btn" id="btn-quick-cancel" type="button" disabled>Batalkan</button>
+        </div>
+        <div class="diag-result" id="quick-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="full">
+        <p class="section-note">14 kandidat &times; 3 repeats. Estimasi ~624 MiB. Butuh konfirmasi data.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-full-start" type="button">Jalankan Full (624 MiB)</button>
+          <button class="btn" id="btn-full-cancel" type="button" disabled>Batalkan</button>
+        </div>
+        <div class="diag-result" id="full-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="individual">
+        <p class="section-note">Pilih parameter individual untuk diuji. 4M per arah &times; 2 arah &times; repeats.</p>
+        <div class="diag-checks" id="diag-individual-checks">
+          <label><input type="checkbox" value="fastopen_only"> fastopen_only</label>
+          <label><input type="checkbox" value="slowstart_only"> slowstart_only</label>
+          <label><input type="checkbox" value="mtu_only"> mtu_only</label>
+          <label><input type="checkbox" value="fin_only"> fin_only</label>
+        </div>
+        <div class="diag-row-line">
+          <label>Repeats: <input type="number" id="diag-individual-repeats" value="3" min="1" max="10" class="diag-num"></label>
+          <span class="diag-est" id="diag-individual-estimate">~0 MiB</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-individual-start" type="button">Jalankan</button>
+          <button class="btn" id="btn-individual-cancel" type="button" disabled>Batalkan</button>
+        </div>
+        <div class="diag-result" id="individual-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="compare">
+        <p class="section-note">Bandingkan dua sesi side-by-side.</p>
+        <div class="diag-row-line">
+          <select id="compare-a" class="diag-select"><option value="">- sesi A -</option></select>
+          <select id="compare-b" class="diag-select"><option value="">- sesi B -</option></select>
+        </div>
+        <div class="diag-result" id="compare-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="health">
+        <p class="section-note">Ukur kondisi jaringan saat ini (ping pasif + RX/TX interface). ~7 detik.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-health-start" type="button">Ukur Kesehatan</button>
+        </div>
+        <div class="diag-result" id="health-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="recommend">
+        <p class="section-note">Rekomendasi dari sesi terakhir.</p>
+        <div class="actions">
+          <button class="btn" id="btn-recommend-refresh" type="button">Muat Ulang</button>
+        </div>
+        <div class="diag-result" id="recommend-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="apply">
+        <p class="section-note">Terapkan rekomendasi dari sesi terpilih. Snapshot dibuat sebelum apply; rollback otomatis bila verifikasi gagal. GPS tidak disentuh.</p>
+        <div class="diag-row-line">
+          <label>Sesi: <select id="apply-session" class="diag-select"><option value="">- pilih sesi -</option></select></label>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-apply-start" type="button">Terapkan Rekomendasi</button>
+        </div>
+        <div class="diag-result" id="apply-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="restore">
+        <p class="section-note">Pulihkan profil dari sebelum apply terakhir.</p>
+        <div class="diag-result" id="restore-info"></div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-restore-start" type="button">Restore Previous</button>
+        </div>
+        <div class="diag-result" id="restore-result"></div>
+      </div>
+
+      <div class="diag-panel" data-panel="history">
+        <p class="section-note">Riwayat semua sesi benchmark.</p>
+        <div class="actions">
+          <button class="btn" id="btn-history-refresh" type="button">Muat Ulang</button>
+        </div>
+        <div class="diag-result" id="history-result"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
