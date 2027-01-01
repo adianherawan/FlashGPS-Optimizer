@@ -4,3 +4,4 @@ release/
 *.tmp
 .DS_Store
 __MACOSX/
+__pycache__/
