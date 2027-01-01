@@ -4,3 +4,4 @@ version=v1.5
 versionCode=6
 author=adian
 description=Independent GPS optimization enabled by default and network TCP latency toggles for Qualcomm veux (SD695)
+updateJson=https://raw.githubusercontent.com/adianherawan/FlashGPS-Optimizer/main/update.json
